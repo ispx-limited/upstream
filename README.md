@@ -1,43 +1,39 @@
 # upstream
 
-Fixes that ispx has made to other people's open source projects, and what
-happened to each one: where it was sent, whether it was accepted or rejected,
-when, and why.
+Patches for open source projects, and what happened to each one: the evidence
+for it, where it was sent, whether it was accepted or rejected, when, and why.
 
-We run projects such as prplOS on real broadband hardware and in test images.
-When something breaks, the fix usually belongs in that project and not in ours.
-This repo keeps the patch, the explanation and the outcome together until the
-project has a fix of its own.
+Any project can be here. Each has its own folder, and every fix follows the same
+rules.
 
-It is useful if you have hit the same problem and want a patch today, or if you
-maintain one of these projects and want the background to a change we sent.
-
-## Fixes
-
-None of these has been sent upstream yet.
+## Projects
 
 <!-- index start -->
-### prplOS
-
-| Fix | Component | Status | Last checked | Upstream |
-|---|---|---|---|---|
-| [botan does not compile for neon-vfpv4 CPUs](prplos/botan-neon-vfpv4/README.md) | feed_lcm | ready | 2026-12-27 | - |
-| [No LCM container starts](prplos/cthulhu-lxc-container-ptys/README.md) | cthulhu-lxc | found | 2026-12-27 | - |
-| [An app in a container cannot ping](prplos/cthulhu-ping-sockets/README.md) | cthulhu | question | 2026-12-27 | - |
-| [No USP service registers on a big-endian CPU](prplos/libimtp-big-endian/README.md) | libimtp | ready | 2026-12-27 | - |
-| [A container cannot connect to the packet interception socket](prplos/packet-interception-socket-mode/README.md) | packet-interception | ready | 2026-12-27 | - |
-| [Build profile for the Linksys Velop WHW03 V2](prplos/profile-linksys-whw03v2/README.md) | prplos | found | 2026-12-27 | - |
-| [Build profile for the Ubiquiti UniFi Security Gateway](prplos/profile-ubiquiti-usg/README.md) | prplos | ready | 2026-12-27 | - |
-| [A multi-architecture image cannot be pulled](prplos/rlyeh-multi-arch/README.md) | rlyeh | found | - | - |
-| [The clock is never set on a slow CPU](prplos/tr181-time-reload-timeout/README.md) | tr181-time | ready | 2026-12-27 | - |
-
+| Project | Fixes | Not sent | Waiting | Accepted | Closed without a merge |
+|---|---|---|---|---|---|
+| [prplOS](prplos/README.md) | 9 | 9 | 0 | 0 | 0 |
 <!-- index end -->
+
+## Rules for every record
+
+`make lint` enforces what a script can check.
+
+1. **Hard evidence.** Raw output from the real failure. A claim about the cause
+   needs a control that works when the one thing is changed.
+2. **Sources.** Where it was found, and links to the exact code at a fixed
+   version.
+3. **Steps to recreate it**, numbered, from a clean checkout of a named release.
+4. **The AI model.** The exact model ID, the tool and its version, and what it
+   did. Write `none` if none was used.
+
+A record without raw evidence is marked unproven and is not sent.
 
 ## What a status means
 
 | Status | Meaning |
 |---|---|
-| found | The problem is understood, but the fix is missing or not proven |
+| unproven | The raw evidence is missing. It must not be sent |
+| found | The problem is proven, but the fix is missing or needs another test |
 | question | The behaviour may be deliberate, so we will ask before sending a patch |
 | ready | The fix works, and the project still had the problem when last checked |
 | submitted | Sent, waiting for an answer |
@@ -49,35 +45,16 @@ None of these has been sent upstream yet.
 A record stays after it is closed. A rejection with its reason saves the next
 person the same work.
 
-## Use a patch
-
-Each folder has a `README.md` that names the component, the versions it was seen
-on and what was tested. Read "Tested" first. Some patches have run on hardware
-and others have only been compiled.
-
-For an OpenWrt or prplOS package, copy the patch into the `patches/` folder of
-that package and build it again:
+## Layout
 
 ```
-cp prplos/libimtp-big-endian/libimtp-big-endian.patch \
-   <prplos>/feeds/feed_prplos/usp/libs/libimtp/patches/
-make package/feeds/feed_prplos/libimtp/clean
-make package/feeds/feed_prplos/libimtp/compile
+<project>/README.md               the project: how to send it a change, its fixes
+<project>/<short-name>/README.md  one fix: the record
+<project>/<short-name>/           the patch, and evidence too long for the record
+template/                         what a new record starts from
 ```
 
-Two kinds are different:
-
-- The botan fix changes a recipe. Apply it in the feed itself, with
-  `git -C <prplos>/feeds/feed_lcm apply <patch>`.
-- A build profile is copied into `profiles/`.
-
-prplOS deletes `feeds/` each time `scripts/gen_config.py` runs, so apply the
-patches after it.
-
-## How a record works
-
-One folder per fix, `<project>/<short-name>/`, with a `README.md` and the patch.
-The header of the `README.md` holds the tracking fields:
+The header of a record holds the tracking fields:
 
 | Field | Holds |
 |---|---|
@@ -86,23 +63,48 @@ The header of the `README.md` holds the tracking fields:
 | status | One of the statuses above |
 | found | Date we found it |
 | affects | Versions it was seen on |
+| reproduced | Date it was last seen to fail |
 | checked | Date we last confirmed that upstream still has it |
+| ai_model, ai_tool | Model ID, and the tool with its version |
 | upstream_url | The merge request, issue or mailing list post |
 | submitted, decided | Dates it was sent and answered |
 | fixed_in | First upstream version with a fix |
 | reason | Why it was rejected, withdrawn or replaced |
 
-`make lint` refuses a record that is missing what its status needs. A rejected
-one needs a link, both dates and a reason.
+A status needs its fields. A rejected record, for example, needs a link, both
+dates and a reason.
 
-To add one:
+## Add a fix
 
 ```
-make new FIX=prplos/short-name
-# fill in the record and add the patch
+make new FIX=<project>/<short-name>
+# fill in the record, add the evidence and the patch
 make index
 make lint
 ```
+
+The first fix for a project also creates the project's page. Fill in how that
+project takes changes.
+
+## Use a patch
+
+Read "Tested" in the record first. Some patches have run in the field and others
+have only been compiled. The project's page says how to apply them. For most, run
+this in a checkout of the version the record names:
+
+```
+git apply <patch>
+```
+
+## AI use
+
+Most of this work is done with large language models, directed by a person. Each
+record names the model. Check a patch as you would any patch from a stranger: the
+evidence and the steps are there so that you do not have to trust us or the model.
+
+When we send a change, we say that a model was used, and we follow the project's
+own rules on it. If a project does not accept such changes, we send a report of
+the problem without a patch, if its rules allow that.
 
 ## Limits
 

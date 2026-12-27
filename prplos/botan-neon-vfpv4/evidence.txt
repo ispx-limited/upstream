@@ -1,0 +1,16 @@
+Compiling one file of Botan 3.12.0, serpent_simd.cpp, with OpenWrt GCC 13.3.0
+(prplWare 5.3.0 toolchain, -mcpu=cortex-a7 -mfloat-abi=hard). 2026-12-27.
+
+configure (default), -mfpu=neon-vfpv4: exit 2, errors 288
+configure (default), -mfpu=neon: exit 0, errors 0
+configure (default), -mfpu=vfpv3-d16: exit 0, errors 0
+configure --disable-neon, -mfpu=neon-vfpv4: serpent_simd not built
+configure --disable-neon, -mfpu=neon: serpent_simd not built
+configure --disable-neon, -mfpu=vfpv3-d16: serpent_simd not built
+
+First errors of the failing case:
+
+build/include/internal/botan/internal/serpent_fn.h:70:31: error: inlining failed in call to 'always_inline' 'void Botan::Serpent_F::Key_Inserter::operator()(std::size_t, T&, T&, T&, T&) const [with T = Botan::SIMD_4x32]': target specific option mismatch
+build/include/internal/botan/internal/serpent_sbox.h:196:25: error: inlining failed in call to 'always_inline' 'void Botan::Serpent_F::SBoxE7(T&, T&, T&, T&) [with T = Botan::SIMD_4x32]': target specific option mismatch
+build/include/internal/botan/internal/serpent_fn.h:70:31: error: inlining failed in call to 'always_inline' 'void Botan::Serpent_F::Key_Inserter::operator()(std::size_t, T&, T&, T&, T&) const [with T = Botan::SIMD_4x32]': target specific option mismatch
+build/include/internal/botan/internal/serpent_fn.h:35:25: error: inlining failed in call to 'always_inline' 'void Botan::Serpent_F::transform(T&, T&, T&, T&) [with T = Botan::SIMD_4x32]': target specific option mismatch

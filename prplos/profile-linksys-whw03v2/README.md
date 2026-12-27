@@ -5,7 +5,10 @@ component: prplos
 status: found
 found: 2026-12-27
 affects: prplWare 5.3.0
+reproduced: 2026-12-27
 checked: 2026-12-27
+ai_model: claude-opus-5-6
+ai_tool: Claude Code 2.1.358
 upstream_url:
 submitted:
 decided:
@@ -24,9 +27,20 @@ ipq40xx profile covers the GL.iNet B1300 only.
 
 Nobody has added one. This is a new board, not a defect.
 
+## Evidence
+
+Size of the kernel built with this profile, against the 6,291,456 bytes that the
+device definition allows:
+
+```
+-rwxr-xr-x 1 build build 3621288 Dec 27 20:15 linux-6.6.144/arch/arm/boot/zImage
+```
+
 ## Reproduce
 
-Not applicable.
+1. Clone prplOS at tag `prplware-v5.3.0`.
+2. Run `grep -l whw03v2 profiles/*`. Nothing is found.
+3. Run `grep whw03v2 target/linux/ipq40xx/image/generic.mk`. The device is there.
 
 ## Fix
 
@@ -38,6 +52,19 @@ Not applicable.
 
 The kernel builds with every LCM option on and takes 3.6 MB of the 6 MB this
 device allows. Not yet booted. Wi-Fi with the ath10k-ct driver is untested.
+
+## Sources
+
+- prplOS 5.3.0, the existing ipq40xx profile:
+  <https://gitlab.com/prpl-foundation/prplos/prplos/-/blob/prplware-v5.3.0/profiles/ipq40xx.yml>
+- The device in prplOS 5.3.0:
+  <https://gitlab.com/prpl-foundation/prplos/prplos/-/blob/prplware-v5.3.0/target/linux/ipq40xx/image/generic.mk>
+
+## AI use
+
+- claude-opus-5-6, in Claude Code 2.1.358: wrote the profile and this record.
+- A person directed the work and owns the result. No upstream maintainer has
+  reviewed it.
 
 ## History
 

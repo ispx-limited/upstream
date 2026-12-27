@@ -1,7 +1,7 @@
 # Contributing
 
 The most useful contribution is a result: a patch here worked, or did not, on
-your device. Open an issue with the device, the version and what happened.
+your system. Open an issue with the system, the version and what happened.
 
 If a project has already fixed something listed here, tell us and link to it.
 
@@ -10,9 +10,12 @@ carry.
 
 ## Changes to a record
 
+Follow the rules in the [README](README.md#rules-for-every-record). Name the AI
+model and tool you used, or `none`.
+
 `make lint` needs Python 3 and nothing else. Run `make index` after changing a
 header. Pull request titles follow Conventional Commits, for example
-`docs(prplos): record the tr181-time decision`. They are squash merged.
+`docs(<project>): record that a fix was accepted`. They are squash merged.
 
 Do not report a security problem in a public issue. Report it to the project it
 affects.
