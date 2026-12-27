@@ -1,0 +1,14 @@
+---
+# Linksys Velop WHW03 V2: Qualcomm IPQ4019 (ARMv7), 512 MB RAM, 512 MB NAND,
+# three Wi-Fi 5 radios (ath10k-ct). The boot layout allows a 6 MB kernel.
+# The stock ipq40xx profile only covers the GL.iNet B1300.
+profiles:
+  - linksys_whw03v2
+target: ipq40xx
+subtarget: generic
+description: Build image for the Linksys Velop WHW03 V2
+
+packages:
+  - hostapd-utils
+  - iw-full
+  - kmod-veth

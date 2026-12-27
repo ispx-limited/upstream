@@ -1,0 +1,17 @@
+diff --git a/config/default.conf b/config/default.conf
+index 7e952e7..b50a5f7 100644
+--- a/config/default.conf
++++ b/config/default.conf
+@@ -4,10 +4,10 @@
+ lxc.tty.dir = lxc
+ 
+ # Allow for 1024 pseudo terminals
+-lxc.pty.max = 1024
++lxc.pty.max = 0
+ 
+ # Setup 4 tty devices
+-lxc.tty.max = 4
++lxc.tty.max = 0
+ 
+ # Setup the default mounts
+ lxc.mount.auto = proc:mixed

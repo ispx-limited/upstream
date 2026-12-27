@@ -1,0 +1,57 @@
+diff --git a/src/cthulhu_namespace.c b/src/cthulhu_namespace.c
+index 36ac890..c0ce7a2 100644
+--- a/src/cthulhu_namespace.c
++++ b/src/cthulhu_namespace.c
+@@ -62,6 +62,8 @@
+ #include <cthulhu/cthulhu_helpers.h>
+ 
+ #include <errno.h>
++#include <stdio.h>
++#include <unistd.h>
+ #include <string.h>
+ #include <fcntl.h>
+ #include <sys/socket.h>
+@@ -558,6 +560,34 @@ exit:
+     return msg_res;
+ }
+ 
++/**
++ * @brief Allow unprivileged ICMP sockets in a sandbox's own network namespace
++ *
++ * A new network namespace starts with net.ipv4.ping_group_range "1 0", which
++ * allows no group, so an app that times round trips by ping falls back to
++ * slower methods. Containers cannot set it themselves: their /proc/sys is
++ * read-only. Done here, as host root inside the new namespace, and never in
++ * the host's own namespace.
++ */
++static void namespace_allow_ping_sockets(void) {
++    char self[64] = {0};
++    char host[64] = {0};
++    FILE* f = NULL;
++
++    if((readlink("/proc/self/ns/net", self, sizeof(self) - 1) < 0) ||
++       (readlink("/proc/1/ns/net", host, sizeof(host) - 1) < 0) ||
++       (strcmp(self, host) == 0)) {
++        return;
++    }
++    f = fopen("/proc/sys/net/ipv4/ping_group_range", "w");
++    if(f == NULL) {
++        SAH_TRACEZ_WARNING(ME, "Could not open ping_group_range (%d: %s)", errno, strerror(errno));
++        return;
++    }
++    fputs("0 2147483647", f);
++    fclose(f);
++}
++
+ /**
+  * This process will run in the cloned namespaces
+  *
+@@ -600,6 +630,8 @@ static int namespace_proc(void* arg) {
+         free(sb_host_data);
+     }
+ 
++    namespace_allow_ping_sockets();
++
+     socket_name = cthulhu_get_socket_name(ns_clone_data->sb_name);
+     if(!socket_name) {
+         SAH_TRACEZ_ERROR(ME, "Could not create socket name");

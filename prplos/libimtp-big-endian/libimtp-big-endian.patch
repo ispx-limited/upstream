@@ -1,0 +1,40 @@
+diff --git a/src/imtp_message.c b/src/imtp_message.c
+index 5037a8f..54a8264 100644
+--- a/src/imtp_message.c
++++ b/src/imtp_message.c
+@@ -70,7 +70,7 @@ void imtp_tlv_serialize(imtp_tlv_t* itlv, uint8_t* bytes) {
+     uint8_t* ptr = bytes;
+     uint32_t len_nbo = 0;
+ 
+-    memcpy(ptr, &(itlv->type), sizeof(uint8_t));
++    *ptr = (uint8_t) itlv->type;
+     ptr += sizeof(uint8_t);
+ 
+     len_nbo = htonl(itlv->length);
+@@ -206,7 +206,7 @@ int imtp_message_to_bytes(imtp_tlv_t* itlv, void** bmsg) {
+ 
+     ptr = (uint8_t*) (*bmsg);
+ 
+-    memcpy(ptr, &(itlv->type), sizeof(uint8_t));
++    *ptr = (uint8_t) itlv->type;
+     ptr += sizeof(uint8_t);
+     len_nbo = htonl(itlv->length);
+     memcpy(ptr, &len_nbo, sizeof(uint32_t));
+@@ -230,7 +230,7 @@ imtp_tlv_t* imtp_message_read_next_tlv(uint8_t* bmsg_ptr, uint32_t offset, void*
+     uint32_t tlv_len = 0;
+     uint32_t len_nbo = 0;
+ 
+-    memcpy(&tlv_type, bmsg_ptr, sizeof(uint8_t));
++    tlv_type = (imtp_tlv_type_t) *bmsg_ptr;
+     bmsg_ptr += sizeof(uint8_t);
+     memcpy(&len_nbo, bmsg_ptr, sizeof(uint32_t));
+     tlv_len = ntohl(len_nbo);
+@@ -259,7 +259,7 @@ int imtp_message_parse(imtp_tlv_t** itlv, void* bmsg) {
+     when_failed(retval, exit);
+ 
+     ptr = (uint8_t*) bmsg;
+-    memcpy(&(*itlv)->type, ptr, sizeof(uint8_t));
++    (*itlv)->type = (imtp_tlv_type_t) *ptr;
+     ptr += sizeof(uint8_t);
+     memcpy(&len_nbo, ptr, sizeof(uint32_t));
+     total_len = ntohl(len_nbo);

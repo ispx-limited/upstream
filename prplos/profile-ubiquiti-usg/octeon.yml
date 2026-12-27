@@ -1,0 +1,14 @@
+---
+# Ubiquiti UniFi Security Gateway (USG-3P): Cavium Octeon III CN7020,
+# mips64 big-endian, boots from an internal USB stick. No WiFi.
+profiles:
+  - ubnt_unifi-usg
+target: octeon
+subtarget: generic
+description: Build image for the Ubiquiti UniFi Security Gateway
+
+packages:
+  - kmod-veth
+
+diffconfig: |
+  # CONFIG_PACKAGE_kmod-gpio-button-hotplug is not set

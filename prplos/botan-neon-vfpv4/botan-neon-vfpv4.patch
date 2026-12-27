@@ -1,0 +1,17 @@
+diff --git a/libs/botan/Makefile b/libs/botan/Makefile
+index 27ec34e..d683a3a 100644
+--- a/libs/botan/Makefile
++++ b/libs/botan/Makefile
+@@ -71,6 +71,12 @@ ifeq ($(CONFIG_SOFT_FLOAT),y)
+ CONFIGURE_ARGS += --disable-neon
+ endif
+ 
++# botan marks its NEON functions fpu=neon. GCC will not inline code built for
++# neon-vfpv4 into them, so the build fails on Cortex-A7 (ipq40xx).
++ifneq ($(findstring neon-vfpv4,$(CONFIG_CPU_TYPE)),)
++CONFIGURE_ARGS += --disable-neon
++endif
++
+ TARGET_LDFLAGS += \
+ 	-Wl,--gc-sections,--as-needed \
+ 	-lpthread
