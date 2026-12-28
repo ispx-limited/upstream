@@ -11,7 +11,7 @@ rules.
 <!-- index start -->
 | Project | Fixes | Not sent | Waiting | Accepted | Closed without a merge |
 |---|---|---|---|---|---|
-| [prplOS](prplos/README.md) | 9 | 9 | 0 | 0 | 0 |
+| [prplOS](prplos/README.md) | 11 | 11 | 0 | 0 | 0 |
 <!-- index end -->
 
 ## Rules for every record

@@ -1,0 +1,27 @@
+diff --git a/src/cthulhu_syslog.c b/src/cthulhu_syslog.c
+index 2a038b7..14cd7ec 100644
+--- a/src/cthulhu_syslog.c
++++ b/src/cthulhu_syslog.c
+@@ -505,6 +505,12 @@ int cthulhu_syslog_ctr_prestart(UNUSED const char* function_name, UNUSED amxc_va
+ 
+     // get socketpath
+     socket_path = syslog_socket_path_get(alias);
++    if(STRING_EMPTY(socket_path)) {
++        // the syslog service can be too busy to answer while the gateway boots
++        SAH_TRACEZ_WARNING(ME, "CTR[%s]: No SocketPath, trying once more", ctr_id);
++        free(socket_path);
++        socket_path = syslog_socket_path_get(alias);
++    }
+     ASSERT_STR_NOT_EMPTY(socket_path, goto exit, "CTR[%s]: SocketPath is empty", ctr_id);
+ 
+     if(strncmp(socket_path, FILE_PREFIX, sizeof(FILE_PREFIX) - 1) == 0) {
+@@ -535,7 +541,8 @@ exit:
+     }
+     free(alias);
+     free(socket_path);
+-    return res;
++    // a container without a log socket is better than no container
++    return 0;
+ }
+ 
+ int cthulhu_syslog_ctr_poststop(UNUSED const char* function_name, UNUSED amxc_var_t* args, UNUSED amxc_var_t* ret) {
