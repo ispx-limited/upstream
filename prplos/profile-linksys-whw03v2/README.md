@@ -51,7 +51,12 @@ device definition allows:
 ## Tested
 
 The kernel builds with every LCM option on and takes 3.6 MB of the 6 MB this
-device allows. Not yet booted. Wi-Fi with the ath10k-ct driver is untested.
+device allows. It boots, both Ethernet ports work, and Wi-Fi comes up on 2.4 GHz
+and on the lower 5 GHz radio. The upper 5 GHz radio does not start with the
+country set to GB, so it was turned off. An LCM container runs.
+
+Add [the PHY reset fix](../whw03v2-phy-reset/README.md) too, or the device loses
+Ethernet after a reboot.
 
 ## Sources
 
@@ -69,3 +74,4 @@ device allows. Not yet booted. Wi-Fi with the ath10k-ct driver is untested.
 ## History
 
 - 2026-12-27: written.
+- 2026-12-28: booted and tested on the device.
