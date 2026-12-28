@@ -12,6 +12,7 @@ rules.
 | Project | Fixes | Not sent | Waiting | Accepted | Closed without a merge |
 |---|---|---|---|---|---|
 | [prplOS](prplos/README.md) | 11 | 11 | 0 | 0 | 0 |
+| [Rust](rust/README.md) | 1 | 0 | 0 | 0 | 1 |
 <!-- index end -->
 
 ## Rules for every record
